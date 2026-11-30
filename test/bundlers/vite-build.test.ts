@@ -127,6 +127,32 @@ describe('the vite plugin, through a real build', () => {
   );
 
   it(
+    'leaves a sourceMappingURL inside a string alone when it removes the one for a deleted map',
+    async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const root = await project();
+      // A worker carried as text. Minified, what comes after the string is on its last line.
+      await writeFile(
+        join(root, 'src/main.ts'),
+        'const worker = `self.onmessage = () => {};\n//# sourceMappingURL=worker.js.map`;\n'
+          + 'globalThis.addEventListener("click", () => { console.log(worker, "after the string"); });\n',
+        'utf8',
+      );
+
+      const { chunks, maps } = await run(root, true, 'dist', { sourcemap: true }, { uploadSourcemaps: true });
+
+      expect(maps).toEqual([]);
+      for (const chunk of chunks) {
+        expect(chunk.code).toContain('after the string');
+        expect(chunk.code).toContain('//# sourceMappingURL=worker.js.map`');
+        expect(chunk.code).not.toMatch(/sourceMappingURL=main-/);
+        expect(chunk.code.trimEnd().split('\n').at(-1)).toMatch(/^\/\/# debugId=/);
+      }
+    },
+    60_000,
+  );
+
+  it(
     'injects before the content hash is computed, so the filename still describes the file',
     async () => {
       const root = await project();
