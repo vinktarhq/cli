@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2
+
+### A `sourceMappingURL` inside a string no longer cuts the file
+
+Removing the comment of a deleted map took everything to the end of its line. When a chunk carries
+other code as text, such as an inlined worker, and that text ends in its own `sourceMappingURL`,
+minifying puts the rest of the chunk on the same line, and it was deleted with it. The file was
+served whole and failed to parse in the browser. The comment now ends where its address does.
+
+Check a build from an earlier version with `node --check` if it inlines workers as text.
+
 ## 0.3.1
 
 ### Chunks that bundle the browser SDK get their debug id registered

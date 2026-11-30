@@ -465,8 +465,9 @@ async function remove(
  *
  * Only the trailing one, and only when nothing but a `//# debugId=` line follows it: a comment in
  * the middle of a chunk belongs to something concatenated into it, and removing a line from there
- * would shift every mapping below. Left in place, the comment makes every devtools session fetch
- * a 404 and report a broken build.
+ * would shift every mapping below. An address has no quotes in it, so a string that holds one is
+ * never taken for the comment: minified, the rest of the program follows it on the same line. Left
+ * in place, the comment makes every devtools session fetch a 404 and report a broken build.
  */
 async function unpoint(file: string, warn: (line: string) => void): Promise<void> {
   let code: string;
@@ -479,7 +480,7 @@ async function unpoint(file: string, warn: (line: string) => void): Promise<void
   // Both spellings: `//#` for JavaScript and `/*# … */` for CSS, which is the same comment in the
   // only syntax a stylesheet has.
   const stripped = code.replace(
-    /\n?(?:\/\/[#@] sourceMappingURL=[^\n]*|\/\*[#@] sourceMappingURL=[^\n]*?\*\/)(?=(?:\s*\n\/\/# debugId=[^\n]*)?\s*$)/,
+    /\n?(?:\/\/[#@] sourceMappingURL=[^\s'"`]*[ \t]*|\/\*[#@] sourceMappingURL=[^\n]*?\*\/)(?=(?:\s*\n\/\/# debugId=[^\n]*)?\s*$)/,
     '',
   );
   if (stripped === code) return;

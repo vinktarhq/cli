@@ -115,7 +115,7 @@ export function debugIdComment(debugId: string): string {
 }
 
 const DEBUG_ID_COMMENT = /^\/\/# debugId=(.+)$/gm;
-const SOURCE_MAPPING_COMMENT = /^\/\/[#@] sourceMappingURL=.*$/gm;
+const SOURCE_MAPPING_COMMENT = /^\/\/[#@] sourceMappingURL=[^\s'"`]*[ \t]*$/gm;
 const MARKER = new RegExp(`${MARKER_GLOBAL}\\s*=\\s*["']${MARKER_PREFIX}([0-9a-fA-F-]{36})["']`);
 
 /**
